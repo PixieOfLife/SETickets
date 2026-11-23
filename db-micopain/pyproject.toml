@@ -1,7 +1,7 @@
 [project]
 name = "db-micopain"
 version = "0.1.0"
-description = "Add your description here"
+description = "SETickets thin Mongo data API"
 readme = "README.md"
 authors = [
     { name = "Pixie", email = "thepcninja77@gmail.com" }
@@ -9,6 +9,8 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.165.0",
+    "motor>=3.7.0",
+    "pydantic[email]>=2.0",
 ]
 
 [project.scripts]

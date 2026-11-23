@@ -1,2 +1,2 @@
 def main() -> None:
-    print("Hello from db-micopain!")
+    print("db-micopain data api — go talk to mongo thru me or perish")

@@ -1,0 +1,15 @@
+FROM python:3.14-slim
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+COPY src ./src
+COPY README.md ./
+
+RUN uv sync --frozen --no-dev
+
+EXPOSE 8000
+
+CMD ["uv", "run", "fastapi", "run", "src/event_babana/main.py", "--host", "0.0.0.0", "--port", "8000"]

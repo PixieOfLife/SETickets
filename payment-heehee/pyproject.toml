@@ -1,0 +1,21 @@
+[project]
+name = "payment-heehee"
+version = "0.1.0"
+description = "SETickets PayFast initiate + ITN"
+readme = "README.md"
+authors = [
+    { name = "Pixie", email = "thepcninja77@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.165.0",
+    "httpx>=0.28.0",
+    "pydantic[email]>=2.0",
+]
+
+[project.scripts]
+payment-heehee = "payment_heehee:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

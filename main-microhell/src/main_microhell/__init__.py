@@ -1,2 +1,2 @@
 def main() -> None:
-    print("Hello from main-microhell!")
+    print("main-microhell — auth + BFF + react soup kitchen")

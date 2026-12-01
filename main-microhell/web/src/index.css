@@ -1,0 +1,141 @@
+/* Design tokens + element defaults. Component styles live in App.css. */
+
+:root {
+  /* 60% base surfaces */
+  --bg: #09090b;
+  --surface: #121215;
+  --border: #27272a;
+
+  /* 30% text and structure */
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --faint: #71717a; /* placeholders and disabled text only */
+  --hover: #1e293b;
+
+  /* 10% brand accents */
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --blue-text: #60a5fa; /* #2563eb is 3.9:1 on --bg, too low for link text */
+  --on-blue: #ffffff; /* 5.2:1 on --blue, 6.7:1 on --blue-hover */
+  --orange: #f97316;
+  --orange-hover: #ea580c;
+  --on-orange: #09090b; /* 7.1:1 on --orange, 5.6:1 on --orange-hover */
+
+  /* destructive actions and errors */
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --danger-text: #f87171;
+  --danger-border: #7f1d1d;
+
+  /* 8px grid, with one 4px half step for tight inner gaps */
+  --space-half: 4px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  --font-ui: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 24px;
+
+  --page-width: 1120px;
+  --control-height: 40px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-xl);
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--text-lg);
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--blue-text);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

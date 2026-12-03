@@ -1,0 +1,143 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: setickets-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-root}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      # mongo be sleepy on first boot — dont let apps stampede in
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "-u",
+          "root",
+          "-p",
+          "root",
+          "--authenticationDatabase",
+          "admin",
+          "--quiet",
+          "--eval",
+          "db.adminCommand('ping').ok",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [setickets]
+
+  db-micopain:
+    build: ./db-micopain
+    container_name: setickets-db-micopain
+    environment:
+      MONGO_URI: mongodb://${MONGO_USER:-root}:${MONGO_PASSWORD:-root}@mongo:27017/?authSource=admin
+      MONGO_DB: ${MONGO_DB:-setickets}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    networks: [setickets]
+
+  image-microwave:
+    build: ./image-microwave
+    container_name: setickets-image-microwave
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/docs')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [setickets]
+
+  payment-heehee:
+    build: ./payment-heehee
+    container_name: setickets-payment-heehee
+    environment:
+      DB_MICOPAIN_URL: http://db-micopain:8000
+      EVENT_BABANA_URL: http://event-babana:8000
+      PAYFAST_MERCHANT_ID: ${PAYFAST_MERCHANT_ID:-10000100}
+      PAYFAST_MERCHANT_KEY: ${PAYFAST_MERCHANT_KEY:-46f0cd694581a}
+      PAYFAST_PASSPHRASE: ${PAYFAST_PASSPHRASE:-}
+      PAYFAST_SANDBOX: ${PAYFAST_SANDBOX:-true}
+    depends_on:
+      db-micopain:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    networks: [setickets]
+
+  event-babana:
+    build: ./event-babana
+    container_name: setickets-event-babana
+    environment:
+      DB_MICOPAIN_URL: http://db-micopain:8000
+      IMAGE_MICROWAVE_URL: http://image-microwave:8000
+      PAYMENT_HEEHEE_URL: http://payment-heehee:8000
+      TOTP_PERIOD: ${TOTP_PERIOD:-60}
+    depends_on:
+      db-micopain:
+        condition: service_healthy
+      image-microwave:
+        condition: service_healthy
+      payment-heehee:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    networks: [setickets]
+
+  main-microhell:
+    build: ./main-microhell
+    container_name: setickets-main-microhell
+    environment:
+      DB_MICOPAIN_URL: http://db-micopain:8000
+      EVENT_BABANA_URL: http://event-babana:8000
+      PAYMENT_HEEHEE_URL: http://payment-heehee:8000
+      JWT_SECRET: ${JWT_SECRET:-dev-setickets-secret-change-me}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
+    depends_on:
+      db-micopain:
+        condition: service_healthy
+      event-babana:
+        condition: service_healthy
+      payment-heehee:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks: [setickets]
+
+  ngin-nox:
+    build: ./ngin-nox
+    container_name: setickets-ngin-nox
+    depends_on:
+      main-microhell:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    networks: [setickets]
+
+networks:
+  setickets:
+    driver: bridge
+
+volumes:
+  mongo_data:
